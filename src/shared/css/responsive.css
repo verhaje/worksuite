@@ -1,0 +1,264 @@
+/* ====== Responsive Breakpoints ====== */
+/* Tiers: desktop (>1023) | tablet (≤1023) | mobile (≤767) | small (≤479) */
+
+/* ── Tablet (≤1023px) ──────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .welcome-container {
+    padding: var(--space-6);
+    max-width: 640px;
+  }
+
+  .upload-zone-inner {
+    padding: 2rem var(--space-6);
+  }
+
+  /* Slides: slightly narrower sidebar */
+  .slides-sidebar {
+    width: 160px;
+    min-width: 160px;
+  }
+}
+
+/* ── Mobile (≤767px) ──────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Header */
+  .app-header {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+    min-height: var(--header-height);
+  }
+
+  .header-center {
+    display: none; /* replaced by .mobile-filename-bar below header */
+  }
+
+  /* Ensure all interactive elements meet 44px touch target */
+  .btn {
+    min-height: var(--touch-target);
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .btn-icon,
+  .theme-toggle {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+
+  /* Welcome */
+  .welcome-container {
+    padding: var(--space-4);
+    justify-content: flex-start;
+    padding-top: var(--space-6);
+  }
+
+  .welcome-title {
+    font-size: 1.5rem;
+  }
+
+  .welcome-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: var(--space-6);
+  }
+
+  .upload-zone-inner {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .upload-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: var(--space-4);
+  }
+
+  .upload-formats-icons {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .upload-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .upload-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .create-new-section {
+    margin-top: var(--space-6);
+  }
+
+  .create-new-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .create-new-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Mobile filename bar — shown below header when a file is open */
+  .mobile-filename-bar {
+    display: flex;
+  }
+
+  /* Slides viewer — collapse sidebar by default, full-width slide area */
+  .slides-sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .slides-viewer.sidebar-collapsed .slides-sidebar {
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .slides-viewer:not(.sidebar-collapsed) .slides-sidebar {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .slides-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Slides footer: stack zoom controls on second row */
+  .slides-footer {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .slides-footer-right {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-2);
+  }
+
+  /* Spreadsheet: hide sheet name display on very small viewports */
+  .sheet-name-display {
+    display: none;
+  }
+}
+
+/* ── Small mobile (≤479px) ────────────────────────────────────────────── */
+@media (max-width: 479px) {
+  .logo-text {
+    display: none;
+  }
+
+  .app-header {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .welcome-title {
+    font-size: 1.25rem;
+  }
+
+  .format-badge {
+    font-size: 0.7rem;
+    padding: 2px var(--space-2);
+  }
+
+  /* Slides footer: single column nav */
+  .slides-footer-center {
+    gap: var(--space-1);
+  }
+
+  .slides-number-input {
+    width: 40px;
+  }
+}
+
+/* ── Mobile dialog & hamburger overrides ──────────────────────────────── */
+/*
+ * These rules are declared last so they cascade over app-specific CSS.
+ * Both .dialog (base) and the print-dialog / te-dialog specific classes
+ * rely on this block to go fullscreen on mobile.
+ */
+@media (max-width: 767px) {
+  /* ── All modal dialogs: fullscreen ──────────────────────────────────── */
+  .dialog-overlay,
+  .print-dialog-overlay,
+  .te-dialog-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .dialog,
+  .print-dialog,
+  .te-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    min-width: 0 !important;
+  }
+
+  /* Print dialog: stack sidebar above preview on mobile */
+  .print-dialog__body {
+    flex-direction: column;
+  }
+
+  .print-dialog__sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-3);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .print-dialog__sidebar .print-dialog__print-btn {
+    margin-top: 0;
+  }
+
+  /* ── Hamburger menu: fullscreen panel below header ──────────────────── */
+  .hamburger-dropdown {
+    position: fixed;
+    top: var(--header-height, 52px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: var(--space-2) 0;
+    z-index: 300;
+    overflow-y: auto;
+  }
+
+  /* Show mobile header row (title + close button) */
+  .hamburger-mobile-header {
+    display: flex;
+  }
+
+  /* Larger touch targets for menu items */
+  .hamburger-item {
+    font-size: 1rem;
+    padding: var(--space-4) var(--space-6);
+    min-height: var(--touch-target);
+  }
+
+  .hamburger-separator {
+    margin: var(--space-2) 0;
+  }
+}

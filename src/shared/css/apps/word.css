@@ -1,0 +1,1172 @@
+/* ============================================================
+   WORD APP — document viewer, rich-text toolbar, docx rendering
+   UI chrome uses unified design tokens for dark/light parity.
+   Document content (.docx-document) stays white — it's a page.
+   ============================================================ */
+
+/* Word app root — sticky top offset for double toolbar */
+:root { --toolbar-sticky-top: 0; }
+
+/* ── File uploader (word welcome screen) ─────────────────── */
+.file-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  padding: 2rem 1.25rem;
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(560px, 100%);
+  max-width: 90vw;
+  min-height: 280px;
+  border: 3px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  padding: 2rem;
+}
+
+.drop-zone:hover,
+.drop-zone--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.drop-zone__icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.drop-zone__text {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.drop-zone__text--small {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+}
+
+.uploader-create-btn { margin-top: 1rem; }
+
+/* ── Document viewer chrome ───────────────────────────────── */
+.document-viewer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ── Document content area ────────────────────────────────── */
+.viewer-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1rem;
+  width: 100%;
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* ── Rendered document pages ─────────────────────────────── */
+/* Note: .docx-document is always light/white — it's a printed page */
+.docx-pages {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.docx-document {
+  background: #fff;
+  max-width: 100%;
+  width: 816px;
+  height: 1056px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  font-family: 'Calibri', 'Segoe UI', sans-serif;
+  font-size: 11pt;
+  line-height: 1.15;
+  color: #000;
+}
+
+.docx-page-header,
+.docx-page-footer {
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: visible;
+  color: #1f2937;
+  background: #ffffff;
+  box-sizing: border-box;
+  font-family: 'Calibri', 'Segoe UI', sans-serif;
+  font-size: 11pt;
+  line-height: 1.15;
+}
+
+.docx-page-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.docx-page-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.docx-document p         { margin-bottom: 0; }
+.docx-document table     { border-collapse: collapse; margin: 0; }
+
+.docx-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.docx-table-wrapper > table { max-width: none; }
+
+.docx-table-wrapper td.docx-selected-node,
+.docx-table-wrapper tr.docx-selected-node > td {
+  background-color: rgba(37, 99, 235, 0.14);
+}
+
+/* Show text cursor on table cells in edit mode to indicate editability */
+.docx-edit-mode .docx-table-wrapper td,
+.docx-edit-mode .docx-table-wrapper th {
+  cursor: text;
+}
+
+/* Highlight cell on hover in edit mode */
+.docx-edit-mode .docx-table-wrapper td:hover,
+.docx-edit-mode .docx-table-wrapper th:hover {
+  outline: 1px solid rgba(37, 99, 235, 0.35);
+  outline-offset: -1px;
+}
+
+/* Keep header row from showing intrusive hover selection styling. */
+.docx-edit-mode .docx-table-wrapper tr:first-child td:hover,
+.docx-edit-mode .docx-table-wrapper tr:first-child th:hover {
+  outline: none;
+}
+
+.docx-document td,
+.docx-document th { overflow-wrap: anywhere; word-break: break-word; }
+
+.docx-table-row--header > td,
+.docx-table-row--header > th { font-weight: 600; background: #f8fafc; }
+
+.docx-table-row--footer > td,
+.docx-table-row--footer > th { background: #f9fafb; border-top-width: 2px; }
+
+.docx-document img { display: inline-block; }
+
+.docx-image          { max-width: 100%; }
+.docx-image-editable { cursor: grab; }
+.docx-image-editable:active { cursor: grabbing; }
+.docx-image > img    { max-width: 100%; height: auto; }
+
+.docx-image-resize-handle { display: none; }
+
+/* Show the docx-image-resize-handle when it's inside the word-object-selector */
+.word-object-selector .docx-image-resize-handle {
+  display: block;
+}
+
+/* Word object selector overlay (resize + rotate handles) */
+.word-object-selector {
+  position: absolute;
+  inset: -2px;
+  box-sizing: border-box;
+  border: 2px solid #3b82f6;
+  pointer-events: none;
+  z-index: 9000;
+  transform-origin: center center;
+}
+
+.word-object-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.5px solid #3b82f6;
+  border-radius: 1px;
+  pointer-events: all;
+  box-sizing: border-box;
+}
+
+.word-object-handle-nw { top: -5px; left: -5px; cursor: nw-resize; }
+.word-object-handle-n  { top: -5px; left: calc(50% - 4px); cursor: n-resize; }
+.word-object-handle-ne { top: -5px; right: -5px; cursor: ne-resize; }
+.word-object-handle-e  { top: calc(50% - 4px); right: -5px; cursor: e-resize; }
+.word-object-handle-se { bottom: -5px; right: -5px; cursor: se-resize; }
+.word-object-handle-s  { bottom: -5px; left: calc(50% - 4px); cursor: s-resize; }
+.word-object-handle-sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+.word-object-handle-w  { top: calc(50% - 4px); left: -5px; cursor: w-resize; }
+
+.word-object-handle-rotate {
+  top: -26px;
+  left: calc(50% - 4px);
+  border-radius: 50%;
+  cursor: grab;
+  background: #3b82f6;
+  border-color: #ffffff;
+}
+
+.word-object-selector::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 18px;
+  background: #3b82f6;
+  pointer-events: none;
+}
+
+.docx-shape {
+  max-width: 100%;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Keep selection handles visible outside shape bounds while editing. */
+.docx-shape-editable {
+  overflow: visible;
+}
+
+.docx-shape__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.docx-shape__text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docx-diagram         { max-width: 100%; overflow: hidden; }
+.docx-diagram__title  { font-weight: 600; margin-bottom: 6px; }
+.docx-diagram__items  { display: flex; flex-wrap: wrap; gap: 6px; }
+.docx-diagram__item   {
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.9em;
+  background: #ffffff;
+}
+
+.docx-document li     { margin-left: 18pt; margin-bottom: 0; }
+
+/* ── Tracked Changes ──────────────────────────────────────── */
+.docx-tracked-insert {
+  background-color: #d1fae5;
+  text-decoration: underline;
+  text-decoration-color: #059669;
+  color: #065f46;
+}
+
+.docx-tracked-delete {
+  background-color: #fee2e2;
+  text-decoration: line-through;
+  text-decoration-color: #dc2626;
+  color: #991b1b;
+}
+
+/* ── Comments ─────────────────────────────────────────────── */
+.docx-comment-anchor {
+  position: relative;
+  display: inline;
+}
+
+.docx-comment-badge {
+  color: #d97706;
+  font-size: 0.7em;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: super;
+  line-height: 1;
+}
+
+.docx-comment-popup {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 800;
+  min-width: 220px;
+  max-width: 320px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #1c1917;
+  white-space: normal;
+}
+
+.docx-comment-anchor:hover .docx-comment-popup,
+.docx-comment-anchor:focus-within .docx-comment-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.docx-comment-meta {
+  font-size: 0.75em;
+  color: #78716c;
+  font-weight: 600;
+}
+
+.docx-comment-body p { margin: 0; }
+
+/* ── Footnotes / Endnotes ─────────────────────────────────── */
+.docx-footnote-anchor { display: inline; }
+
+.docx-footnote-ref,
+.docx-endnote-ref {
+  color: #1d4ed8;
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 1;
+  cursor: default;
+}
+
+.docx-footnotes-zone {
+  margin-top: 8px;
+  padding-top: 4px;
+  font-size: 0.85em;
+  color: #374151;
+  break-inside: avoid;
+}
+
+.docx-footnotes-separator {
+  border: none;
+  border-top: 1px solid #d1d5db;
+  width: 40%;
+  margin: 0 0 6px 0;
+}
+
+.docx-footnotes-entry {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.docx-footnotes-entry p { margin: 0; }
+
+.docx-footnote-content-label {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+/* ── Text Boxes ───────────────────────────────────────────── */
+.docx-textbox {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  vertical-align: top;
+  border: 1px solid #94a3b8;
+  padding: 4px 6px;
+  background: #ffffff;
+}
+
+.docx-textbox p { margin: 0 0 4px 0; }
+.docx-textbox p:last-child { margin-bottom: 0; }
+
+/* ── OMML / MathML equations ─────────────────────────────────── */
+.docx-math {
+  display: inline;
+  font-family: 'Cambria Math', 'STIX Two Math', serif;
+}
+
+.docx-math--display {
+  display: block;
+  text-align: center;
+  margin: 0.5em 0;
+  overflow-x: auto;
+}
+
+/* Ensure MathML inherits the correct font size */
+.docx-math math {
+  font-size: 1em;
+}
+
+.docx-editable {
+  border-radius: 2px;
+}
+
+/* Ensure empty editable runs are always visible (clickable / caret-placeable) in edit mode. */
+.docx-edit-mode [data-doc-type="run"].docx-editable:empty {
+  display: inline-block;
+  min-width: 0.5ch;
+  min-height: 1em;
+}
+
+/* Single contenteditable host on page body – suppress browser outline
+   and ensure the whole body acts as one continuous editable region. */
+.docx-editable-host {
+  outline: none;
+  cursor: text;
+  caret-color: auto;
+}
+
+/* Non-editable islands inside the editable host (images, shapes, tables) */
+.docx-editable-host [contenteditable="false"] {
+  cursor: default;
+  user-select: none;
+}
+
+/* In edit mode, clicking anywhere on a paragraph feels like clicking on text. */
+.docx-edit-mode [data-doc-type="paragraph"] {
+  cursor: text;
+}
+
+.docx-selected-node { outline: none; }
+
+/* Block-level element selection highlight in edit mode (multi-element drag selection) */
+.docx-edit-mode [data-doc-type="paragraph"].docx-selected-node,
+.docx-edit-mode [data-doc-type="table"].docx-selected-node {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-radius: 2px;
+}
+
+.debug-mode .docx-selected-node {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.word-table-resizable { position: relative; }
+
+.word-table-col-resize-handle,
+.word-table-row-resize-handle,
+.word-table-size-handle {
+  position: absolute;
+  background: rgba(37, 99, 235, 0.45);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 12;
+}
+
+.word-table-col-resize-handle:hover,
+.word-table-col-resize-handle:active,
+.word-table-row-resize-handle:hover,
+.word-table-row-resize-handle:active,
+.word-table-row-resize-handle--active,
+.word-table-size-handle:hover,
+.word-table-size-handle:active {
+  opacity: 1;
+}
+
+/* Show handles at reduced opacity when hovering the table */
+.word-table-resizable:hover .word-table-col-resize-handle {
+  opacity: 0.5;
+}
+
+.word-table-resizable:hover .word-table-row-resize-handle {
+  opacity: 0.5;
+}
+
+.word-table-col-resize-handle {
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+}
+
+.word-table-row-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  cursor: row-resize;
+}
+
+.word-table-size-handle {
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px 0 0 0;
+  cursor: nwse-resize;
+}
+
+/* ── Table move anchor (black square, top-right) ──────────── */
+.word-table-move-anchor {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  background: #000;
+  border-radius: 1px;
+  cursor: move;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 13;
+  box-sizing: border-box;
+}
+
+.word-table-resizable:hover .word-table-move-anchor,
+.word-table-move-anchor:hover {
+  opacity: 1;
+}
+
+/* ── Table context menu ───────────────────────────────────── */
+.table-context-menu {
+  position: fixed;
+  z-index: 11000;
+  min-width: 180px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-context-menu--hidden { display: none; }
+
+.table-context-menu__item {
+  border: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  text-align: left;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.table-context-menu__item:hover:not(:disabled) { background: var(--bg-hover); }
+.table-context-menu__item:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ── Spelling dialog ─────────────────────────────────────── */
+.word-spelling-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.word-spelling-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 30px rgba(2, 6, 23, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.word-spelling-dialog__title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.word-spelling-dialog__label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.word-spelling-dialog__select {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-primary);
+  padding: 0 10px;
+}
+
+.word-spelling-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── Word status overlay ──────────────────────────────────── */
+.status-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.status-overlay__content {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 2rem 3rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.status-overlay__content--error { border-left: 4px solid var(--color-danger); }
+
+.status-overlay__content p {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* ── Loading spinner ──────────────────────────────────────── */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: word-spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes word-spin { to { transform: rotate(360deg); } }
+
+.error-icon { font-size: 2rem; }
+
+/* ── Device-view overrides (set by ViewportProfileManager) ── */
+body[data-device-view='tablet'] .file-uploader    { padding: 1.5rem 1rem; }
+body[data-device-view='tablet'] .viewer-toolbar   { gap: 0.6rem; padding: 0.65rem 0.9rem; }
+body[data-device-view='tablet'] .editor-toolbar   { position: static; padding: 0.6rem 0.9rem; align-items: stretch; }
+body[data-device-view='tablet'] .toolbar-section  { padding: 0.4rem 0.45rem; }
+body[data-device-view='tablet'] .viewer-content   { padding: 1rem; }
+body[data-device-view='tablet'] .docx-pages       { gap: 1rem; }
+body[data-device-view='tablet'] .docx-document    { width: min(816px, calc(100vw - 2rem)) !important; height: auto !important; }
+
+body[data-device-view='mobile'] .docx-document    { width: calc(100vw - 1rem) !important; height: auto !important; border-radius: 8px; }
+body[data-device-view='mobile'] .docx-page-header,
+body[data-device-view='mobile'] .docx-page-body,
+body[data-device-view='mobile'] .docx-page-footer { overflow: visible; }
+body[data-device-view='mobile'] .docx-page-body   { height: auto !important; }
+
+body[data-input-mode='touch'] .document-viewer .toolbar-btn,
+body[data-input-mode='touch'] .toolbar-select,
+body[data-input-mode='touch'] .toolbar-color      { min-height: 40px; }
+
+body[data-input-mode='touch'] .document-viewer .toolbar-btn { padding-inline: 0.95rem; }
+
+/* ── Fallback media queries (no data-device-view set) ────── */
+@media (max-width: 1023px) {
+  body:not([data-device-view]) .viewer-toolbar {
+    gap: 0.6rem;
+    padding: 0.65rem 0.9rem;
+  }
+
+  body:not([data-device-view]) .editor-toolbar {
+    position: static;
+    padding: 0.6rem 0.9rem;
+    align-items: stretch;
+  }
+
+  body:not([data-device-view]) .toolbar-section  { padding: 0.4rem 0.45rem; }
+  body:not([data-device-view]) .viewer-content   { padding: 1rem; }
+  body:not([data-device-view]) .docx-document    { width: min(816px, calc(100vw - 2rem)) !important; height: auto !important; }
+  body:not([data-device-view]) .docx-page-body   { height: auto !important; }
+}
+
+@media (max-width: 767px) {
+  body:not([data-device-view]) .viewer-toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.6rem;
+  }
+
+  body:not([data-device-view]) .toolbar-title {
+    grid-column: 1 / -1;
+    margin-left: 0;
+    max-width: 100%;
+  }
+
+  body:not([data-device-view]) .document-viewer .toolbar-btn {
+    width: 100%;
+    text-align: center;
+    font-size: 0.83rem;
+  }
+
+  body:not([data-device-view]) .document-viewer .toolbar-btn--menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body:not([data-device-view]) .editor-toolbar {
+    display: none;
+    position: static;
+    padding: 0.55rem 0.6rem 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  body:not([data-device-view]) .editor-toolbar.editor-toolbar--open { display: flex; }
+  body:not([data-device-view]) .toolbar-section { width: 100%; }
+  body:not([data-device-view]) .toolbar-section__controls { flex-wrap: wrap; }
+  body:not([data-device-view]) .toolbar-group__label { display: none; }
+  body:not([data-device-view]) .viewer-content { padding: 0.75rem 0.5rem 1rem; }
+  body:not([data-device-view]) .docx-document  { width: calc(100vw - 1rem) !important; height: auto !important; border-radius: 8px; }
+  body:not([data-device-view]) .docx-page-body { height: auto !important; }
+}
+
+/* ── Table Style Picker popup ─────────────────────────────── */
+.wtsp-dropdown {
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.14);
+  padding: 10px 12px;
+  min-width: 260px;
+}
+
+.wtsp-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.wtsp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.wtsp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.wtsp-item:hover { background: var(--bg-hover, #f1f5f9); }
+
+.wtsp-item--active { border-color: var(--color-primary, #3b82f6); }
+
+.wtsp-item-label {
+  font-size: 0.68rem;
+  color: var(--text-secondary, #64748b);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.wtsp-preview {
+  width: 52px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 3px;
+  position: relative;
+}
+
+.wtsp-preview-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  font-size: 6px;
+  table-layout: fixed;
+}
+
+.wtsp-preview-table td,
+.wtsp-preview-table th {
+  border: 1px solid #cbd5e1;
+  padding: 1px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* ── Table themes ────────────────────────────────────────────
+   Applied as CSS classes on .docx-table-wrapper.
+   Using !important only where needed to override inline OOXML styles.
+──────────────────────────────────────────────────────────── */
+
+/* simple-grid: clean borders, no fill */
+.word-table-theme-simple-grid table { border-collapse: collapse; }
+.word-table-theme-simple-grid td,
+.word-table-theme-simple-grid th {
+  border: 1px solid #94a3b8 !important;
+  background-color: transparent !important;
+}
+
+/* blue: header row blue, light alternating rows */
+.word-table-theme-blue table { border-collapse: collapse; }
+.word-table-theme-blue tr:first-child td,
+.word-table-theme-blue tr:first-child th {
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: 1px solid #1e40af !important;
+}
+.word-table-theme-blue tr:not(:first-child) td,
+.word-table-theme-blue tr:not(:first-child) th {
+  border: 1px solid #bfdbfe !important;
+  background-color: transparent !important;
+}
+.word-table-theme-blue tr:not(:first-child):nth-child(even) td,
+.word-table-theme-blue tr:not(:first-child):nth-child(even) th {
+  background-color: #eff6ff !important;
+}
+
+/* green */
+.word-table-theme-green table { border-collapse: collapse; }
+.word-table-theme-green tr:first-child td,
+.word-table-theme-green tr:first-child th {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: 1px solid #166534 !important;
+}
+.word-table-theme-green tr:not(:first-child) td,
+.word-table-theme-green tr:not(:first-child) th {
+  border: 1px solid #bbf7d0 !important;
+  background-color: transparent !important;
+}
+.word-table-theme-green tr:not(:first-child):nth-child(even) td,
+.word-table-theme-green tr:not(:first-child):nth-child(even) th {
+  background-color: #f0fdf4 !important;
+}
+
+/* red */
+.word-table-theme-red table { border-collapse: collapse; }
+.word-table-theme-red tr:first-child td,
+.word-table-theme-red tr:first-child th {
+  background-color: #b91c1c !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: 1px solid #991b1b !important;
+}
+.word-table-theme-red tr:not(:first-child) td,
+.word-table-theme-red tr:not(:first-child) th {
+  border: 1px solid #fecaca !important;
+  background-color: transparent !important;
+}
+.word-table-theme-red tr:not(:first-child):nth-child(even) td,
+.word-table-theme-red tr:not(:first-child):nth-child(even) th {
+  background-color: #fff1f2 !important;
+}
+
+/* dark */
+.word-table-theme-dark table { border-collapse: collapse; }
+.word-table-theme-dark td,
+.word-table-theme-dark th {
+  border: 1px solid #374151 !important;
+}
+.word-table-theme-dark tr:first-child td,
+.word-table-theme-dark tr:first-child th {
+  background-color: #111827 !important;
+  color: #f9fafb !important;
+  font-weight: 600;
+}
+.word-table-theme-dark tr:not(:first-child):nth-child(odd) td,
+.word-table-theme-dark tr:not(:first-child):nth-child(odd) th {
+  background-color: #1f2937 !important;
+  color: #e5e7eb !important;
+}
+.word-table-theme-dark tr:not(:first-child):nth-child(even) td,
+.word-table-theme-dark tr:not(:first-child):nth-child(even) th {
+  background-color: #374151 !important;
+  color: #e5e7eb !important;
+}
+
+/* light-bands: no header colour, alternating row bands */
+.word-table-theme-light-bands table { border-collapse: collapse; }
+.word-table-theme-light-bands td,
+.word-table-theme-light-bands th {
+  border: 1px solid #e2e8f0 !important;
+}
+.word-table-theme-light-bands tr:nth-child(even) td,
+.word-table-theme-light-bands tr:nth-child(even) th {
+  background-color: #f8fafc !important;
+}
+
+/* accent: purple header */
+.word-table-theme-accent table { border-collapse: collapse; }
+.word-table-theme-accent tr:first-child td,
+.word-table-theme-accent tr:first-child th {
+  background-color: #7c3aed !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: 1px solid #6d28d9 !important;
+}
+.word-table-theme-accent tr:not(:first-child) td,
+.word-table-theme-accent tr:not(:first-child) th {
+  border: 1px solid #ddd6fe !important;
+  background-color: transparent !important;
+}
+.word-table-theme-accent tr:not(:first-child):nth-child(even) td,
+.word-table-theme-accent tr:not(:first-child):nth-child(even) th {
+  background-color: #f5f3ff !important;
+}
+
+
+
+/* ── Style Editor Dialog ──────────────────────────────────── */
+.style-editor-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.style-editor-modal {
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius, 8px);
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0,0,0,.25));
+  width: min(640px, 90vw);
+  max-height: min(540px, 90vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-primary, #1e293b);
+}
+
+.style-editor-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  flex-shrink: 0;
+}
+
+.style-editor-header__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary, #1e293b);
+}
+
+.style-editor-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.style-editor-list {
+  width: 200px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.style-editor-list__label {
+  padding: 10px 14px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted, #94a3b8);
+  flex-shrink: 0;
+}
+
+.style-editor-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.style-editor-list__item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary, #1e293b);
+  transition: background 0.1s;
+}
+
+.style-editor-list__item:hover {
+  background: var(--bg-hover, #f1f5f9);
+}
+
+.style-editor-list__item--active {
+  background: var(--color-primary-light, #eff6ff);
+  color: var(--color-primary, #3b82f6);
+  font-weight: 500;
+}
+
+.style-editor-edit {
+  flex: 1;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.style-editor-edit__mode {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.style-editor-edit__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.style-editor-edit__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary, #64748b);
+}
+
+.style-editor-edit__input,
+.style-editor-edit__select {
+  padding: 8px 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-primary, #1e293b);
+  background: var(--bg, #f8fafc);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.style-editor-edit__input:focus,
+.style-editor-edit__select:focus {
+  border-color: var(--color-primary, #3b82f6);
+  background: var(--bg-elevated, #fff);
+}
+
+.style-editor-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Word Shape Settings Dialog ───────────────────────────── */
+.word-shape-settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-shape-settings-dialog {
+  width: min(420px, 92vw);
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.25));
+  padding: 16px;
+  color: var(--text-primary, #1e293b);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.word-shape-settings__title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.word-shape-settings__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.word-shape-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.word-shape-settings__label {
+  font-size: 12px;
+  color: var(--text-secondary, #64748b);
+}
+
+.word-shape-settings__input,
+.word-shape-settings__select,
+.word-shape-settings__color {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--bg, #f8fafc);
+  color: var(--text-primary, #1e293b);
+}
+
+.word-shape-settings__color {
+  min-height: 34px;
+  padding: 4px;
+}
+
+.word-shape-settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

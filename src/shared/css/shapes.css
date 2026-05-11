@@ -1,0 +1,96 @@
+/* ── Shape Picker Panel ─────────────────────────────────────────────────────── */
+
+.shape-picker-panel {
+  position: fixed;
+  z-index: 10000;
+  width: 308px;
+  max-height: 440px;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  /* Scrollbar styling (webkit) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.shape-picker-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shape-picker-panel::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 3px;
+}
+
+/* Category group */
+.shape-picker-category {
+  margin-bottom: var(--space-2);
+}
+
+.shape-picker-category__title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  padding: 0 4px var(--space-1);
+  margin-bottom: 2px;
+}
+
+/* Grid of shape buttons */
+.shape-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+
+.shape-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.1s ease, border-color 0.1s ease;
+  color: var(--text-primary);
+}
+
+.shape-picker-btn:hover,
+.shape-picker-btn:focus-visible {
+  background: var(--bg-hover);
+  border-color: var(--border-light);
+  outline: none;
+}
+
+.shape-picker-btn:active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.shape-picker-btn svg {
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  display: block;
+}
+
+/* Ensure polygon/ellipse/rect inside preview svgs pick up --color-primary */
+.shape-picker-btn svg polygon,
+.shape-picker-btn svg ellipse,
+.shape-picker-btn svg rect {
+  fill: var(--color-primary);
+  transition: fill 0.1s ease;
+}
+
+.shape-picker-btn:active svg polygon,
+.shape-picker-btn:active svg ellipse,
+.shape-picker-btn:active svg rect {
+  fill: #ffffff;
+}

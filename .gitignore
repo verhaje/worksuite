@@ -1,0 +1,6 @@
+*.zip
+Trace.json
+node_modules/**
+dist/**
+dist-desktop/**
+test-results/**

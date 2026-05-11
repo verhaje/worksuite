@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSuite Cast Receiver</title>
+  <!--
+    Google Cast Application Framework (CAF) Receiver SDK.
+    This page must be hosted at the URL registered in your Cast Application ID
+    at cast.google.com/publish.  See src/shared/cast/CastManager.ts → APP_ID.
+  -->
+  <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+    }
+
+    /* The CAF receiver requires this element to be present. */
+    cast-media-player {
+      display: none;
+    }
+
+    /* ── Content display area ─────────────────────────────────────────── */
+
+    #content-display {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /*
+      Slides are rendered as self-contained HTML; scale them to fit the screen
+      while preserving their aspect ratio.
+    */
+    #content-display .slide-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /*
+      Word pages (.docx-document) have a fixed pt/px width from the renderer.
+      Scale them down to fill the screen height.
+    */
+    #content-display .page-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #content-display .page-wrapper .docx-document {
+      transform-origin: top center;
+      /* JS sets the actual scale value */
+    }
+
+    /* ── Navigation counter ───────────────────────────────────────────── */
+
+    #nav-counter {
+      position: fixed;
+      bottom: 28px;
+      right: 36px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 1.1rem;
+      padding: 6px 14px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #nav-counter.visible {
+      opacity: 1;
+    }
+
+    /* ── Welcome / idle screen ────────────────────────────────────────── */
+
+    #idle-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #111;
+    }
+
+    #idle-screen .logo {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    #idle-screen .subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <!-- Required by the CAF receiver SDK -->
+  <cast-media-player></cast-media-player>
+
+  <!-- Shown until first CONTENT message arrives -->
+  <div id="idle-screen">
+    <div class="logo">WorkSuite</div>
+    <div class="subtitle">Ready to cast&hellip;</div>
+  </div>
+
+  <!-- Slide / page content rendered here -->
+  <div id="content-display" style="display:none"></div>
+
+  <!-- Slide / page counter (auto-hides after 3 s) -->
+  <div id="nav-counter" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const NAMESPACE = 'urn:x-cast:com.worksuite.cast';
+
+    const idleScreen   = document.getElementById('idle-screen');
+    const contentDisplay = document.getElementById('content-display');
+    const navCounter   = document.getElementById('nav-counter');
+
+    let counterTimeout = null;
+
+    // ── CAF receiver context setup ─────────────────────────────────────
+
+    const context = cast.framework.CastReceiverContext.getInstance();
+
+    /**
+     * Handle CONTENT messages — display the slide/page HTML fullscreen.
+     */
+    context.addCustomMessageListener(NAMESPACE, (event) => {
+      const msg = event.data;
+
+      if (msg.type === 'CONTENT') {
+        showContent(msg.html, msg.current, msg.total, msg.label, msg.senderId);
+      }
+    });
+
+    /**
+     * Show slide / page HTML fullscreen and update the counter.
+     *
+     * @param {string} html      Rendered HTML for the slide or page.
+     * @param {number} current   1-based current index.
+     * @param {number} total     Total item count.
+     * @param {string} label     Human label, e.g. "Slide" or "Page".
+     * @param {string} senderId  Sender to reply to for NAVIGATE messages.
+     */
+    function showContent(html, current, total, label, senderId) {
+      idleScreen.style.display = 'none';
+      contentDisplay.style.display = 'flex';
+      contentDisplay.innerHTML = html;
+
+      // Scale page elements (.docx-document) to fit the screen height
+      const page = contentDisplay.querySelector('.docx-document');
+      if (page) {
+        requestAnimationFrame(() => {
+          const pageH = page.scrollHeight || 1056;
+          const pageW = page.scrollWidth  || 816;
+          const scaleH = window.innerHeight / pageH;
+          const scaleW = window.innerWidth  / pageW;
+          const scale  = Math.min(scaleH, scaleW, 1);
+          page.style.transform      = `scale(${scale})`;
+          page.style.transformOrigin = 'top center';
+        });
+      }
+
+      showCounter(`${label} ${current} / ${total}`);
+    }
+
+    /**
+     * Briefly shows the position counter, then fades it out.
+     * @param {string} text
+     */
+    function showCounter(text) {
+      navCounter.textContent = text;
+      navCounter.classList.add('visible');
+      clearTimeout(counterTimeout);
+      counterTimeout = setTimeout(() => navCounter.classList.remove('visible'), 3000);
+    }
+
+    // ── Remote / keyboard navigation ───────────────────────────────────
+    //
+    // The Chromecast remote's MediaTrackNext/MediaTrackPrevious buttons as
+    // well as the d-pad arrow keys fire keyboard events on the receiver page.
+    // We relay a NAVIGATE message back to all connected senders so the sender
+    // can advance the content and push the next CONTENT message to us.
+
+    document.addEventListener('keydown', (e) => {
+      let direction = null;
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case 'MediaTrackNext':
+          direction = 'next';
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'MediaTrackPrevious':
+          direction = 'prev';
+          break;
+        default:
+          return;
+      }
+
+      e.preventDefault();
+
+      // Broadcast to all connected senders (senderId = undefined).
+      try {
+        context.sendCustomMessage(NAMESPACE, undefined, { type: 'NAVIGATE', direction });
+      } catch (_err) {
+        // No active sender — ignore
+      }
+    });
+
+    // ── Start the receiver ─────────────────────────────────────────────
+
+    context.start({ touchScreenOptimizedApp: true });
+  </script>
+</body>
+</html>

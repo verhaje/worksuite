@@ -1,0 +1,109 @@
+/* ====== WorkSuite Unified Design System ====== */
+
+/* Dark Theme (Default) */
+:root,
+[data-theme="dark"] {
+  /* Primary */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-light: rgba(59, 130, 246, 0.1);
+
+  /* Semantic */
+  --color-success: #22c55e;
+  --color-success-light: #064e3b;
+  --color-danger: #ef4444;
+  --color-info: #22d3ee;
+
+  /* Backgrounds */
+  --bg: #0f172a;
+  --bg-elevated: #1e293b;
+  --bg-hover: #334155;
+  --bg-panel: #1e293b;
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Borders */
+  --border: #334155;
+  --border-light: #475569;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Typography */
+  --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+  /* Content-specific (slides always white) */
+  --content-bg: #ffffff;
+  --content-text: #1e293b;
+
+  /* Layout tokens — shared by JS and CSS */
+  --header-height: 52px;
+  --sidebar-width: 180px;
+  --content-max-width: 720px;
+  --touch-target: 44px;
+
+  /* ── Legacy token aliases ─────────────────────────────────
+     These map old app-specific variable names to the unified
+     design tokens so legacy class names resolve correctly.  */
+
+  /* Slides legacy names */
+  --bg-card: var(--bg-elevated);
+  --bg-dark: var(--bg);
+  --border-color: var(--border);
+  --primary-color: var(--color-primary);
+  --bg-card-hover: var(--bg-hover);
+
+  /* Spreadsheet legacy names */
+  --primary: var(--color-primary);
+  --primary-dark: var(--color-primary-hover);
+  --primary-light: var(--color-primary-light);
+  --panel: var(--bg-elevated);
+  --bg-light: var(--bg-hover);
+  --text: var(--text-primary);
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-light: rgba(37, 99, 235, 0.08);
+
+  --color-success-light: #dcfce7;
+
+  --bg: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e2e8f0;
+  --bg-panel: #ffffff;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}

@@ -1,0 +1,287 @@
+/* ====== Table Grid Renderer Styles (CSS Grid layout) ====== */
+
+/* ── Grid container ────────────────────────────────────────────────────────── */
+
+.te-grid {
+  display: grid;
+  width: 100%;
+  background: var(--te-cell-bg);
+  border-radius: var(--te-radius, 8px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--te-border-color, #334155);
+}
+
+/* ── Grid cell ─────────────────────────────────────────────────────────────── */
+
+.te-grid-cell {
+  padding: var(--te-cell-pad, 0.5rem 0.75rem);
+  border: 1px solid var(--te-border-color, #334155);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  outline: none;
+  transition: background 0.15s, box-shadow 0.15s;
+  min-width: 60px;
+  min-height: 32px;
+  position: relative;
+  background: var(--te-cell-bg, #1e293b);
+  color: var(--te-text, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Hover state - subtle background highlight */
+.te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* Header cells */
+.te-grid-cell--header {
+  background: var(--te-cell-bg-header, rgba(59, 130, 246, 0.1));
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid var(--te-border-header, #3b82f6);
+}
+
+/* Selected cells */
+.te-grid-cell--selected {
+  background: var(--te-cell-selected-bg, rgba(59, 130, 246, 0.18)) !important;
+  outline: 2px solid var(--te-cell-selected-outline, #3b82f6);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+/* Contenteditable focus */
+.te-grid-cell:focus {
+  outline: 2px solid var(--te-cell-selected-outline, #3b82f6);
+  outline-offset: -2px;
+  background: var(--te-cell-selected-bg, rgba(59, 130, 246, 0.18)) !important;
+}
+
+/* ── Cell content types ────────────────────────────────────────────────────── */
+
+.te-content-text {
+  flex: 1;
+  outline: none;
+  min-height: 1em;
+}
+
+.te-content-text:focus {
+  outline: none;
+}
+
+.te-content-image {
+  display: inline-block;
+  line-height: 0;
+}
+
+.te-content-image img {
+  max-width: 100%;
+  border-radius: 2px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.te-content-shape {
+  display: inline-block;
+  line-height: 0;
+}
+
+.te-content-shape svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.te-content-nested-table {
+  overflow: auto;
+  max-width: 100%;
+}
+
+.te-content-nested-table .te-grid {
+  font-size: 0.8em;
+  border-radius: var(--te-radius-sm, 6px);
+}
+
+/* ── Column resize handle (grid variant) ───────────────────────────────────── */
+
+.te-grid-col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.te-grid-col-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 10% 2px;
+  background: var(--te-border-color, #334155);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.te-grid-col-resize-handle:hover::after,
+.te-grid-col-resize-handle:active::after {
+  opacity: 1;
+  background: var(--color-primary, #3b82f6);
+}
+
+/* ── Row resize handle (grid variant) ──────────────────────────────────────── */
+
+.te-grid-row-resize-handle {
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  height: 6px;
+  width: 100%;
+  cursor: row-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.te-grid-row-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 2px 10%;
+  background: var(--te-border-color, #334155);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.te-grid-row-resize-handle:hover::after,
+.te-grid-row-resize-handle:active::after {
+  opacity: 1;
+  background: var(--color-primary, #3b82f6);
+}
+
+/* ── Style Picker ──────────────────────────────────────────────────────────── */
+
+.te-style-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 0.75rem);
+  padding: var(--space-4, 1rem);
+  background: var(--te-menu-bg, #1e293b);
+  border: 1px solid var(--te-toolbar-border, #334155);
+  border-radius: var(--te-radius, 8px);
+  max-width: 420px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.te-style-picker__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+}
+
+.te-style-picker__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+  font-size: 0.8125rem;
+  color: var(--te-text, #f8fafc);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.te-style-picker__toggle input[type="checkbox"] {
+  accent-color: var(--color-primary, #3b82f6);
+}
+
+.te-style-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--space-2, 0.5rem);
+}
+
+.te-style-picker__thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-1, 0.25rem);
+  border: 2px solid transparent;
+  border-radius: var(--te-radius-sm, 6px);
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.te-style-picker__thumb:hover {
+  background: var(--te-btn-hover-bg, #334155);
+  border-color: var(--te-border-color, #334155);
+}
+
+.te-style-picker__thumb--active {
+  border-color: var(--color-primary, #3b82f6);
+}
+
+.te-style-picker__thumb:focus-visible {
+  outline: none;
+  box-shadow: var(--te-focus-ring, 0 0 0 2px #3b82f6);
+}
+
+.te-style-picker__name {
+  font-size: 0.6875rem;
+  color: var(--te-text-muted, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Miniature preview table inside thumbnails */
+.te-style-preview {
+  width: 88px;
+  font-size: 0.5rem;
+  pointer-events: none;
+}
+
+.te-style-preview .te-grid-cell {
+  padding: 1px 2px;
+  min-width: 0;
+  min-height: 12px;
+}
+/* Hover state - subtle background highlight */
+.te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .te-grid-cell {
+    min-height: 44px;
+    padding: var(--space-2, 0.5rem);
+  }
+/* Hover state - subtle background highlight */
+.te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .te-grid-cell:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+  .te-style-picker__grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+}

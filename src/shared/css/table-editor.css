@@ -1,0 +1,429 @@
+/* ====== TableEditor Component Styles ====== */
+
+/* Custom properties (overridable per theme/app) */
+.table-editor {
+  --te-border-color: var(--border, #334155);
+  --te-border-header: var(--color-primary, #3b82f6);
+  --te-cell-bg: var(--bg-elevated, #1e293b);
+  --te-cell-bg-header: var(--color-primary-light, rgba(59, 130, 246, 0.1));
+  --te-cell-selected-bg: rgba(59, 130, 246, 0.18);
+  --te-cell-selected-outline: var(--color-primary, #3b82f6);
+  --te-text: var(--text-primary, #f8fafc);
+  --te-text-muted: var(--text-secondary, #94a3b8);
+  --te-toolbar-bg: var(--bg-panel, #1e293b);
+  --te-toolbar-border: var(--border, #334155);
+  --te-btn-hover-bg: var(--bg-hover, #334155);
+  --te-menu-bg: var(--bg-elevated, #1e293b);
+  --te-menu-shadow: var(--shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.3));
+  --te-radius: var(--radius, 8px);
+  --te-radius-sm: var(--radius-sm, 6px);
+  --te-focus-ring: 0 0 0 2px var(--color-primary, #3b82f6);
+  --te-cell-pad: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+}
+
+[data-theme="light"] .table-editor {
+  --te-cell-bg: #ffffff;
+  --te-cell-bg-header: #eff6ff;
+  --te-menu-bg: #ffffff;
+  --te-toolbar-bg: #f8fafc;
+}
+
+/* ── Root wrapper ──────────────────────────────────────────────────────────── */
+
+.table-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  font-family: var(--font, system-ui, sans-serif);
+  font-size: 0.875rem;
+  color: var(--te-text);
+  position: relative;
+}
+
+/* ── Mini toolbar ──────────────────────────────────────────────────────────── */
+
+.te-mini-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+  padding: var(--space-2, 0.5rem);
+  background: var(--te-toolbar-bg);
+  border: 1px solid var(--te-toolbar-border);
+  border-radius: var(--te-radius);
+}
+
+.te-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+}
+
+.te-toolbar-separator {
+  width: 1px;
+  align-self: stretch;
+  background: var(--te-toolbar-border);
+  opacity: 0.8;
+}
+
+.te-toolbar-btn {
+  padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
+  border-radius: var(--te-radius-sm);
+  border: 1px solid var(--te-toolbar-border);
+  background: transparent;
+  color: var(--te-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  user-select: none;
+  min-height: 30px;
+}
+
+.te-toolbar-btn:hover {
+  background: var(--te-btn-hover-bg);
+  border-color: var(--color-primary, #3b82f6);
+}
+
+.te-toolbar-btn[aria-pressed="true"] {
+  background: var(--te-cell-selected-bg);
+  border-color: var(--color-primary, #3b82f6);
+}
+
+.te-toolbar-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--te-focus-ring);
+}
+
+.te-toolbar-select {
+  min-height: 30px;
+  padding: 0 var(--space-3, 0.75rem);
+  border-radius: var(--te-radius-sm);
+  border: 1px solid var(--te-toolbar-border);
+  background: var(--te-toolbar-bg);
+  color: var(--te-text);
+  font-size: 0.8125rem;
+}
+
+.te-toolbar-select:disabled,
+.te-toolbar-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.te-toolbar-select:focus-visible {
+  outline: none;
+  box-shadow: var(--te-focus-ring);
+}
+
+/* ── Table ─────────────────────────────────────────────────────────────────── */
+
+.te-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--te-cell-bg);
+  border-radius: var(--te-radius);
+  overflow: hidden;
+  /* Ensure the border-radius clips the table corners */
+  isolation: isolate;
+}
+
+/* ── Cells ─────────────────────────────────────────────────────────────────── */
+
+.te-cell {
+  padding: var(--te-cell-pad);
+  border: 1px solid var(--te-border-color);
+  vertical-align: middle;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  outline: none;
+  transition: background 0.1s;
+  min-width: 60px;
+  min-height: 32px;
+  position: relative;
+  background: var(--te-cell-bg);
+  color: var(--te-text);
+}
+
+/* Header cells */
+th.te-cell {
+  background: var(--te-cell-bg-header);
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid var(--te-border-header);
+}
+
+/* Selected cells */
+.te-cell--selected {
+  background: var(--te-cell-selected-bg) !important;
+  outline: 2px solid var(--te-cell-selected-outline);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+/* Contenteditable focus without the default browser outline */
+.te-cell:focus {
+  outline: 2px solid var(--te-cell-selected-outline);
+  outline-offset: -2px;
+  background: var(--te-cell-selected-bg) !important;
+}
+
+/* Empty cell placeholder */
+.te-cell:empty::before {
+  content: attr(placeholder);
+  color: var(--te-text-muted);
+  pointer-events: none;
+}
+
+/* ── Context menu ──────────────────────────────────────────────────────────── */
+
+.te-context-menu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 180px;
+  background: var(--te-menu-bg);
+  border: 1px solid var(--te-toolbar-border);
+  border-radius: var(--te-radius-sm);
+  box-shadow: var(--te-menu-shadow);
+  padding: var(--space-1, 0.25rem) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.te-context-menu__item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--te-text);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background 0.1s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.te-context-menu__item:hover:not(:disabled) {
+  background: var(--te-btn-hover-bg);
+}
+
+.te-context-menu__item:focus-visible {
+  outline: none;
+  background: var(--te-btn-hover-bg);
+}
+
+.te-context-menu__item:disabled {
+  color: var(--te-text-muted);
+  cursor: default;
+}
+
+.te-context-menu__item--danger {
+  color: var(--color-error, #ef4444);
+}
+
+.te-context-menu__item--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.te-context-menu__sep {
+  height: 1px;
+  margin: var(--space-1, 0.25rem) 0;
+  background: var(--te-toolbar-border);
+}
+
+/* ── Resize handles ────────────────────────────────────────────────────────── */
+
+/* Column resize handle — right edge of header cells */
+.te-col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  /* Invisible by default; turns visible on hover */
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.te-col-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 10% 2px;
+  background: var(--te-border-color);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.te-col-resize-handle:hover::after,
+.te-col-resize-handle:active::after {
+  opacity: 1;
+  background: var(--color-primary, #3b82f6);
+}
+
+/* Row resize handle — bottom edge of first-column cells */
+.te-row-resize-handle {
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  height: 6px;
+  width: 100%;
+  cursor: row-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.te-row-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 2px 10%;
+  background: var(--te-border-color);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.te-row-resize-handle:hover::after,
+.te-row-resize-handle:active::after {
+  opacity: 1;
+  background: var(--color-primary, #3b82f6);
+}
+
+/* ── Dialog ────────────────────────────────────────────────────────────────── */
+
+.te-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4, 1rem);
+}
+
+.te-dialog {
+  background: var(--te-menu-bg);
+  border: 1px solid var(--te-toolbar-border);
+  border-radius: var(--te-radius);
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.3));
+  padding: var(--space-6, 1.5rem);
+  min-width: 280px;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+}
+
+.te-dialog__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--te-text);
+}
+
+.te-dialog__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  font-size: 0.8125rem;
+  color: var(--te-text-muted);
+}
+
+.te-dialog__input {
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  background: var(--bg, #0f172a);
+  border: 1px solid var(--te-toolbar-border);
+  border-radius: var(--te-radius-sm);
+  color: var(--te-text);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.te-dialog__input:focus {
+  border-color: var(--color-primary, #3b82f6);
+  box-shadow: var(--te-focus-ring);
+}
+
+.te-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2, 0.5rem);
+}
+
+.te-dialog__btn {
+  padding: var(--space-2, 0.5rem) var(--space-5, 1.25rem);
+  border-radius: var(--te-radius-sm);
+  border: 1px solid var(--te-toolbar-border);
+  background: transparent;
+  color: var(--te-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.te-dialog__btn:hover {
+  background: var(--te-btn-hover-bg);
+}
+
+.te-dialog__btn--primary {
+  background: var(--color-primary, #3b82f6);
+  border-color: var(--color-primary, #3b82f6);
+  color: #ffffff;
+}
+
+.te-dialog__btn--primary:hover {
+  background: var(--color-primary-hover, #2563eb);
+  border-color: var(--color-primary-hover, #2563eb);
+}
+
+.te-dialog__btn:focus-visible,
+.te-dialog__btn--primary:focus-visible {
+  outline: none;
+  box-shadow: var(--te-focus-ring);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .te-mini-toolbar {
+    gap: var(--space-2, 0.5rem);
+  }
+
+  .te-toolbar-group {
+    width: 100%;
+  }
+
+  .te-toolbar-separator {
+    display: none;
+  }
+
+  .te-toolbar-btn {
+    min-height: 44px; /* Touch target */
+    padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  }
+
+  .te-toolbar-select {
+    min-height: 44px;
+    flex: 1 1 180px;
+  }
+
+  .te-cell {
+    min-height: 44px;
+  }
+
+  .te-dialog {
+    max-width: 100%;
+  }
+}

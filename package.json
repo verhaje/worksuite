@@ -1,0 +1,43 @@
+{
+  "name": "worksuite",
+  "version": "1.0.0",
+  "description": "Unified office document viewer and editor for DOCX, PPTX, XLSX files",
+  "private": true,
+  "type": "module",
+  "main": "electron/dist/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "build:electron": "vite build --config vite.electron.config.ts",
+    "build:desktop": "npm run build && npm run build:electron && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder",
+    "dev:desktop": "npm run build:electron && cross-env NODE_ENV=development concurrently -k -n vite,electron -c blue,green \"vite\" \"wait-on tcp:5173 && electron .\"",
+    "release:web": "npm run build",
+    "release:desktop": "npm run build:desktop"
+  },
+  "dependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "jszip": "^3.10.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "optionalDependencies": {
+    "@microsoft/windows-ai-electron": "^0.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "concurrently": "^9.0.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^3.2.4",
+    "wait-on": "^8.0.0"
+  }
+}

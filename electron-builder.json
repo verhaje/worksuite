@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.worksuite.app",
+  "productName": "WorkSuite",
+  "copyright": "Copyright © 2025 WorkSuite",
+  "directories": {
+    "output": "dist-desktop",
+    "buildResources": "electron/resources"
+  },
+  "files": [
+    "dist/**",
+    "electron/dist/**",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron/dist/main.cjs"
+  },
+  "win": {
+    "signAndEditExecutable": false,
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "WorkSuite"
+  },
+  "fileAssociations": [
+    {
+      "ext": "docx",
+      "name": "Word Document",
+      "description": "Open with WorkSuite",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "role": "Editor"
+    },
+    {
+      "ext": "xlsx",
+      "name": "Excel Spreadsheet",
+      "description": "Open with WorkSuite",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "role": "Editor"
+    },
+    {
+      "ext": "pptx",
+      "name": "PowerPoint Presentation",
+      "description": "Open with WorkSuite",
+      "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "role": "Editor"
+    }
+  ],
+  "protocols": [
+    {
+      "name": "WorkSuite",
+      "schemes": ["worksuite"]
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+/* ============================================================
+   SHARED TOOLBAR — context-aware toolbar for all three apps.
+   Only visible when in edit mode. Sections are context-aware.
+
+   Primary strip: always visible while active.
+   Editor strip:  hidden until edit mode, then shown on desktop /
+                  toggled by ☰ on mobile.
+   ============================================================ */
+
+/* ── Primary strip ───────────────────────────────────────────────────────── */
+.toolbar-primary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: var(--toolbar-sticky-top, 0);
+  z-index: 10;
+}
+
+.toolbar-primary.hidden { display: none; }
+
+/* ── Editor strip ────────────────────────────────────────────────────────── */
+.toolbar-editor {
+  display: none; /* hidden until edit mode is enabled */
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 58px;
+  z-index: 9;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+/* When the primary strip is hidden, the editor strip sits at the very top */
+.toolbar-primary.hidden + .toolbar-editor {
+  top: 0;
+}
+
+.toolbar-editor--open { display: flex; }
+
+.toolbar-editor--ribbon {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ── Ribbon layout ───────────────────────────────────────────────────────── */
+.toolbar-ribbon-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.toolbar-ribbon-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  line-height: 1.2;
+  padding: 0.36rem 0.6rem;
+  cursor: pointer;
+}
+
+.toolbar-ribbon-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.toolbar-ribbon-tab--active {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.toolbar-ribbon-tab--contextual {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.toolbar-ribbon-tab--hidden { display: none !important; }
+
+.toolbar-ribbon-panels {
+  display: flex;
+  width: 100%;
+}
+
+.toolbar-ribbon-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbar-ribbon-panel--hidden,
+.toolbar-ribbon-panel--context-hidden { display: none !important; }
+
+.toolbar-ribbon-groups {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.toolbar-ribbon-group {
+  flex: 0 0 auto;
+}
+
+.toolbar-ribbon-overflow {
+  position: relative;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.toolbar-ribbon-overflow--hidden { display: none; }
+
+.toolbar-ribbon-overflow__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 320px;
+  max-width: min(88vw, 720px);
+  max-height: min(56vh, 560px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  padding: 0.5rem;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toolbar-ribbon-overflow__menu--hidden { display: none; }
+
+.toolbar-ribbon-group--overflowed {
+  max-width: 100%;
+}
+
+/* ── Primary-strip buttons ───────────────────────────────────────────────── */
+.toolbar-primary .toolbar-btn {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.toolbar-primary .toolbar-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+.toolbar-primary .toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.toolbar-primary .toolbar-btn--active {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* ── Editor-strip buttons ────────────────────────────────────────────────── */
+.toolbar-editor .toolbar-btn {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.toolbar-editor .toolbar-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+.toolbar-editor .toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.toolbar-editor .toolbar-btn--active {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* ── Utility modifiers (applicable everywhere) ───────────────────────────── */
+.toolbar-btn--hidden   { display: none !important; }
+.toolbar-btn--menu-toggle { display: none; }
+
+/* ── Icon-only buttons ───────────────────────────────────────────────────── */
+.toolbar-btn--icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+
+.toolbar-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.toolbar-icon--inline-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  color: inherit;
+}
+
+.toolbar-icon--inline-svg svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* ── Sections ────────────────────────────────────────────────────────────── */
+.toolbar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: fit-content;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.toolbar-section--hidden { display: none !important; }
+
+.toolbar-section__title {
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.toolbar-section__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* ── Control groups (label above control) ────────────────────────────────── */
+.toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.toolbar-group__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ── Selects & color pickers ─────────────────────────────────────────────── */
+.toolbar-select,
+.toolbar-color {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  padding: 0 0.55rem;
+}
+
+.toolbar-color {
+  width: 40px;
+  padding: 0.2rem;
+}
+
+.toolbar-select--font-preview   { min-width: 190px; }
+.toolbar-select--font-preview option { font-size: 0.9rem; }
+
+.toolbar-select--header-preview { min-width: 200px; }
+.toolbar-select--header-preview,
+.toolbar-select--header-preview option { line-height: 1.25; }
+.toolbar-select--header-preview option { min-height: 1.25em; font-size: 0.9rem; }
+
+/* ── Separator ───────────────────────────────────────────────────────────── */
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 0.2rem;
+  align-self: center;
+}
+
+/* ── Title slot (right-aligned filename / document title) ────────────────── */
+.toolbar-title {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: auto;
+  max-width: min(48vw, 440px);
+}
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Show ☰ toggle when in edit mode (class is removed by Toolbar.ts on desktop) */
+  .toolbar-btn--menu-toggle { display: flex !important; }
+
+  .toolbar-primary {
+    padding: 0.5rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .toolbar-editor {
+    top: 52px;
+    padding: 0.5rem 1rem;
+  }
+
+  .toolbar-ribbon-tabs {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 0.2rem;
+  }
+
+  .toolbar-ribbon-overflow__menu {
+    right: auto;
+    left: 0;
+    min-width: 260px;
+    max-width: 92vw;
+  }
+}
+
+/* ── Table Grid Picker ───────────────────────────────────────────────────── */
+
+.tgp-dropdown {
+  position: fixed;
+  z-index: 10000;
+  background: var(--bg-elevated, #1e293b);
+  border: 1px solid var(--border, #334155);
+  border-radius: var(--radius, 8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  padding: 10px;
+  user-select: none;
+}
+
+.tgp-label {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary, #94a3b8);
+  margin-bottom: 8px;
+  min-height: 1.1em;
+  transition: color 0.1s;
+}
+
+.tgp-grid {
+  display: grid;
+  gap: 3px;
+}
+
+.tgp-cell {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border, #334155);
+  border-radius: 3px;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.tgp-cell--active {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: var(--color-primary, #3b82f6);
+}
+
+.tgp-cell:hover {
+  border-color: var(--color-primary, #3b82f6);
+}
+
+[data-theme="light"] .tgp-dropdown {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="light"] .tgp-cell {
+  border-color: #e2e8f0;
+}
+
+[data-theme="light"] .tgp-cell--active {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+}
